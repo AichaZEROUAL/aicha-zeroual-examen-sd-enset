@@ -156,3 +156,13 @@ d'Axon, sans connaître son adresse. La requête et la réponse partagées sont 
 Table `TRANSFER` dans la console H2 (http://localhost:8082/h2-console, URL `jdbc:h2:mem:transfer-db`) :
 
 ![Virements dans H2](docs/img/05-transfer-h2.png)
+
+## 8. Assistant conversationnel : serveurs MCP
+
+Les deux services métier exposent leur partie lecture comme serveurs MCP (Spring AI, transport Streamable HTTP).
+Les outils passent par le Query Bus et ne permettent aucune écriture.
+
+| Serveur MCP | Outils |
+|---|---|
+| http://localhost:8081/mcp | `getAllBeneficiaries`, `getBeneficiaryById` |
+| http://localhost:8082/mcp | `getAllTransfers`, `getTransferById`, `getTransfersByBeneficiary` |

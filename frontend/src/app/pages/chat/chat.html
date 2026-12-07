@@ -1,0 +1,25 @@
+<h1 class="h4 mb-3">Assistant</h1>
+
+@if (error()) {
+  <div class="alert alert-danger" role="alert">{{ error() }}</div>
+}
+
+<div class="card">
+  <div class="card-body">
+    @for (message of messages(); track $index) {
+      <div class="d-flex mb-2" [class.justify-content-end]="message.author === 'user'">
+        <div class="rounded px-3 py-2" style="white-space: pre-wrap; max-width: 80%"
+             [class]="message.author === 'user' ? 'text-bg-primary' : 'text-bg-light border'">{{ message.text }}</div>
+      </div>
+    } @empty {
+      <p class="text-muted mb-0">Posez une question sur vos bénéficiaires ou vos virements.</p>
+    }
+    @if (waiting()) {
+      <p class="text-muted mb-0">L'assistant réfléchit…</p>
+    }
+  </div>
+  <form class="card-footer d-flex gap-2" (ngSubmit)="send()">
+    <input class="form-control" name="question" placeholder="Votre question" [(ngModel)]="question" autocomplete="off" />
+    <button class="btn btn-primary" type="submit" [disabled]="waiting() || !question.trim()">Envoyer</button>
+  </form>
+</div>

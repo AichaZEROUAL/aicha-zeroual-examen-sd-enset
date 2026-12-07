@@ -1,0 +1,66 @@
+<h1 class="h4 mb-3">Bénéficiaires</h1>
+
+@if (error()) {
+  <div class="alert alert-danger" role="alert">{{ error() }}</div>
+}
+
+<form class="card card-body mb-4" #beneficiaryForm="ngForm" (ngSubmit)="save()">
+  <h2 class="h6">{{ editedId() ? 'Modifier le bénéficiaire' : 'Nouveau bénéficiaire' }}</h2>
+  <div class="row g-2">
+    <div class="col-md-2">
+      <input class="form-control" name="nom" placeholder="Nom" [(ngModel)]="form.nom" required />
+    </div>
+    <div class="col-md-2">
+      <input class="form-control" name="prenom" placeholder="Prénom" [(ngModel)]="form.prenom" required />
+    </div>
+    <div class="col-md-4">
+      <input class="form-control" name="rib" placeholder="RIB (24 chiffres)" [(ngModel)]="form.rib" required />
+    </div>
+    <div class="col-md-2">
+      <select class="form-select" name="type" [(ngModel)]="form.type">
+        <option value="PHYSIQUE">Physique</option>
+        <option value="MORALE">Morale</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button class="btn btn-primary flex-fill" type="submit" [disabled]="beneficiaryForm.invalid">
+        {{ editedId() ? 'Enregistrer' : 'Ajouter' }}
+      </button>
+      @if (editedId()) {
+        <button class="btn btn-outline-secondary" type="button" (click)="reset()">Annuler</button>
+      }
+    </div>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-striped bg-white align-middle">
+    <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Prénom</th>
+        <th>RIB</th>
+        <th>Type</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (b of beneficiaries(); track b.id) {
+        <tr>
+          <td>{{ b.nom }}</td>
+          <td>{{ b.prenom }}</td>
+          <td>{{ b.rib }}</td>
+          <td>{{ b.type }}</td>
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-outline-primary me-2" type="button" (click)="edit(b)">Modifier</button>
+            <button class="btn btn-sm btn-outline-danger" type="button" (click)="remove(b)">Supprimer</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="text-center text-muted">Aucun bénéficiaire</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

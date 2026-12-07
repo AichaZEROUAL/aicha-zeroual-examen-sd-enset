@@ -220,3 +220,24 @@ La passerelle autorise les appels du frontend Angular (CORS, `http://localhost:4
 Liste des bénéficiaires obtenue par la passerelle (`http://localhost:8080/api/beneficiaries/queries/all`) :
 
 ![Réponse via la passerelle](docs/img/08-gateway.png)
+
+## 11. Interface web (Angular)
+
+Le dossier `frontend` contient une application Angular 21 avec Bootstrap, qui s'adapte aux écrans mobiles.
+Elle appelle uniquement la passerelle (`http://localhost:8080`) et tourne sur http://localhost:4200
+(`npm install` puis `npm start`).
+
+**Bénéficiaires :** liste, ajout, modification et suppression.
+
+![Écran des bénéficiaires](docs/img/09-web-beneficiaries.png)
+
+**Virements :** création et changement d'état. Les actions ne sont proposées que pour un virement `PENDING`.
+
+![Écran des virements](docs/img/10-web-transfers.png)
+
+**Assistant :** conversation avec le chat-bot.
+
+![Écran de l'assistant](docs/img/11-web-chat.png)
+
+Les erreurs métier (RIB invalide, montant, solde insuffisant) sont affichées à l'écran. Tests Angular :
+4 sur 4 réussis.

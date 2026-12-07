@@ -16,6 +16,7 @@ public class BankAssistant {
             Designe un beneficiaire par son nom et son prenom plutot que par son identifiant.
             Tu peux seulement consulter les donnees : tu ne peux ni creer ni modifier un virement.
             Reponds brievement, dans la langue de la question. Les montants sont en dirhams (DH).
+            Ecris en texte simple, sans mise en forme Markdown.
             """;
 
     private final ChatClient chatClient;

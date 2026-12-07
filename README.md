@@ -187,3 +187,36 @@ OPENAI_API_KEY=votre-cle
 Exemple de question qui interroge les deux services :
 
 ![Réponse du chat-bot](docs/img/06-chat-bot.png)
+
+## 10. Services techniques : configuration, découverte et passerelle
+
+| Service | Port | Rôle |
+|---|---|---|
+| `config-service` | 8888 | Configuration centralisée (`config-service/src/main/resources/config`) |
+| `discovery-service` | 8761 | Annuaire Eureka |
+| `gateway-service` | 8080 | Point d'entrée unique (Spring Cloud Gateway réactif) |
+
+Chaque micro-service ne garde localement que son nom et l'adresse du `config-service`. La clé OpenAI reste
+dans le fichier `.env`.
+
+**Ordre de démarrage :** Axon Server, `config-service`, `discovery-service`, `beneficiary-service`,
+`transfer-service`, `chat-bot-service`, puis `gateway-service`. Après le démarrage, la passerelle peut mettre
+quelques dizaines de secondes à découvrir les services (`503` pendant ce délai).
+
+Services inscrits dans Eureka (http://localhost:8761) :
+
+![Tableau de bord Eureka](docs/img/07-eureka.png)
+
+**Routes de la passerelle :**
+
+| Chemin sur le port 8080 | Service |
+|---|---|
+| `/api/beneficiaries/**` | `beneficiary-service` |
+| `/api/transfers/**` | `transfer-service` |
+| `/api/chat/**` | `chat-bot-service` |
+
+La passerelle autorise les appels du frontend Angular (CORS, `http://localhost:4200`).
+
+Liste des bénéficiaires obtenue par la passerelle (`http://localhost:8080/api/beneficiaries/queries/all`) :
+
+![Réponse via la passerelle](docs/img/08-gateway.png)

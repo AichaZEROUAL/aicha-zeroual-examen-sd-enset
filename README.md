@@ -241,3 +241,92 @@ Elle appelle uniquement la passerelle (`http://localhost:8080`) et tourne sur ht
 
 Les erreurs métier (RIB invalide, montant, solde insuffisant) sont affichées à l'écran. Tests Angular :
 4 sur 4 réussis.
+
+## 12. Sécurité du système distribué (proposition)
+
+Cette section répond à la question 9. Il s'agit d'une **proposition, non implémentée** à ce stade.
+
+La solution repose sur **Keycloak** comme serveur d'identité, avec les standards **OAuth2** et **OpenID Connect
+(OIDC)**. Aucun micro-service ne gère de mot de passe : Keycloak authentifie les utilisateurs et délivre des
+jetons **JWT** signés, que les services vérifient.
+
+### Organisation dans Keycloak
+
+| Élément | Proposition |
+|---|---|
+| Port | 8180 (le 8080 est utilisé par la passerelle) |
+| Realm | `ebank` |
+| Client `ebank-web` | Application Angular, client public, flux *Authorization Code* avec PKCE |
+| Client `ebank-services` | Appels de service à service sans utilisateur, flux *Client Credentials* avec secret |
+| Rôles | `CLIENT` (client de la banque), `ADMIN` (agent de la banque) |
+
+### Authentification
+
+```mermaid
+sequenceDiagram
+    participant U as Utilisateur (Angular)
+    participant K as Keycloak
+    participant G as gateway-service
+    participant S as Micro-service
+    U->>K: Connexion (identifiant et mot de passe)
+    K-->>U: Access token et refresh token (JWT)
+    U->>G: Requête avec l'access token (en-tête Authorization)
+    G->>G: Vérification de la signature et de l'expiration
+    G->>S: Requête avec le même jeton
+    S->>S: Vérification du jeton et du rôle
+    S-->>U: Réponse (ou 401 / 403)
+```
+
+- **Access token** de courte durée (par exemple 5 minutes), envoyé à chaque requête.
+- **Refresh token** de durée plus longue, pour obtenir un nouvel access token sans ressaisir le mot de passe.
+- Les services vérifient la signature avec la clé publique de Keycloak, sans l'appeler à chaque requête.
+
+**Côté Angular :** `keycloak-js` pour la connexion, une garde de route pour protéger les écrans et un
+intercepteur HTTP qui ajoute le jeton aux appels.
+
+**Côté Spring :** `spring-boot-starter-oauth2-resource-server` dans la passerelle et dans chaque service, avec
+l'adresse du realm dans la configuration centralisée :
+
+```properties
+spring.security.oauth2.resourceserver.jwt.issuer-uri=http://localhost:8180/realms/ebank
+```
+
+### Contrôle des accès
+
+Les rôles sont lus dans le jeton et vérifiés par Spring Security (`@PreAuthorize`). Le contrôle est fait dans la
+passerelle **et** dans chaque service, pour qu'un appel qui contourne la passerelle soit aussi refusé.
+
+| Opération | `CLIENT` | `ADMIN` |
+|---|---|---|
+| Consulter les bénéficiaires et les virements | les siens | tous |
+| Ajouter, modifier, supprimer un bénéficiaire | les siens | non |
+| Créer ou annuler un virement | les siens | non |
+| Exécuter ou rejeter un virement | non | oui |
+| Utiliser l'assistant | sur ses données | oui |
+
+Pour limiter un client à ses propres données, il faudra ajouter son identifiant (le champ `sub` du jeton) aux
+bénéficiaires et aux virements, et filtrer les requêtes avec cette valeur.
+
+**Assistant et MCP :** `chat-bot-service` transmet le jeton de l'utilisateur aux serveurs MCP, et les adresses
+`/mcp` exigent un jeton. L'assistant ne voit ainsi que ce que l'utilisateur a le droit de voir. Les outils
+restent en lecture seule.
+
+### Protection des communications
+
+| Liaison | Protection |
+|---|---|
+| Navigateur vers passerelle et Keycloak | HTTPS (TLS) |
+| Entre micro-services (HTTP, MCP) | TLS, avec certificats des deux côtés (mTLS) |
+| Micro-services vers Axon Server | TLS et jeton d'accès Axon Server, mode développement désactivé |
+| Accès à `config-service` et `discovery-service` | Authentification et réseau interne |
+| Réseau | Seuls la passerelle, le frontend et Keycloak sont exposés |
+
+L'identité de l'utilisateur ne suit pas automatiquement les messages Axon : elle sera ajoutée dans les
+métadonnées des commandes et des requêtes, puis vérifiée par des intercepteurs.
+
+### Autres mesures
+
+- Secrets (clé OpenAI, secret du client Keycloak) dans des variables d'environnement, jamais dans Git.
+- CORS limité à l'adresse du frontend (déjà en place sur la passerelle).
+- Console H2 désactivée en production.
+- Journalisation des accès refusés. Les événements d'Axon Server gardent déjà l'historique des opérations métier.

@@ -94,3 +94,43 @@ les événements conservés par Axon Server.
 Table `BENEFICIARY` dans la console H2 (http://localhost:8081/h2-console, URL `jdbc:h2:mem:beneficiary-db`) :
 
 ![Bénéficiaires dans H2](docs/img/03-beneficiary-h2.png)
+
+## 6. Service des virements : partie commande
+
+`transfer-service` (port 8082) crée les virements et met à jour leur état avec CQRS et Event Sourcing.
+
+**Règles métier** (vérifiées dans `TransferAggregate`) :
+
+- le montant est strictement supérieur à 100 DH ;
+- le solde du compte source couvre le montant (une méthode privée simule un solde de 10 000 DH) ;
+- un virement est créé à l'état `PENDING`.
+
+**Transitions d'état :**
+
+| Depuis | Vers | Autorisé |
+|---|---|---|
+| `PENDING` | `EXECUTED`, `REJECTED`, `CANCELED` | oui |
+| `EXECUTED`, `REJECTED`, `CANCELED` | tout autre état | non (états finaux) |
+
+| Méthode | URL | Événement produit |
+|---|---|---|
+| POST | `/api/transfers/commands/create` | `TransferCreatedEvent` |
+| PUT | `/api/transfers/commands/status/{id}` | `TransferStatusUpdatedEvent` |
+
+### Tests
+
+Exemple de requête de création :
+
+```json
+{ "beneficiaryId": "b0638234-1624-4aea-967a-d9243120a337", "ribSource": "007780000123456789012345",
+  "montant": 500, "description": "Loyer", "type": "NORMAL" }
+```
+
+Les demandes refusées reçoivent une réponse `400` : montant de 100 DH, solde insuffisant, ou transition
+interdite (`EXECUTED` vers `CANCELED`).
+
+Événements enregistrés dans Axon Server (un virement exécuté, un virement annulé) :
+
+![Événements des virements](docs/img/04-transfer-events.png)
+
+Tests unitaires de l'agrégat (montant, solde, transitions), 5 sur 5 réussis.

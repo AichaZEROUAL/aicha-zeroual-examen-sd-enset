@@ -28,6 +28,7 @@
     <!-- Les modules (un par micro-service) sont ajoutes etape par etape -->
     <modules>
         <module>beneficiary-service</module>
+        <module>transfer-service</module>
     </modules>
 
     <dependencyManagement>

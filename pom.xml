@@ -31,6 +31,7 @@
         <module>common-api</module>
         <module>beneficiary-service</module>
         <module>transfer-service</module>
+        <module>chat-bot-service</module>
     </modules>
 
     <dependencyManagement>

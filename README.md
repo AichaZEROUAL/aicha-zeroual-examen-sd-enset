@@ -166,3 +166,24 @@ Les outils passent par le Query Bus et ne permettent aucune écriture.
 |---|---|
 | http://localhost:8081/mcp | `getAllBeneficiaries`, `getBeneficiaryById` |
 | http://localhost:8082/mcp | `getAllTransfers`, `getTransferById`, `getTransfersByBeneficiary` |
+
+## 9. Assistant conversationnel : chat-bot-service
+
+`chat-bot-service` (port 8083) est le client MCP des deux services métier. Il utilise Spring AI avec le modèle
+OpenAI `gpt-4o-mini` et garde la mémoire de la conversation. Le modèle choisit les outils à appeler.
+
+La clé est lue dans un fichier `.env` à la racine du projet, qui n'est pas versionné :
+
+```
+OPENAI_API_KEY=votre-cle
+```
+
+`beneficiary-service` et `transfer-service` doivent être démarrés avant le chat-bot.
+
+| Méthode | URL |
+|---|---|
+| GET | `/api/chat?question=...&conversationId=...` |
+
+Exemple de question qui interroge les deux services :
+
+![Réponse du chat-bot](docs/img/06-chat-bot.png)

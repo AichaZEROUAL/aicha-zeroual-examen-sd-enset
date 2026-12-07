@@ -1,9 +1,9 @@
 package ma.uca.ebank.beneficiaryservice.query.controllers;
 
 import ma.uca.ebank.beneficiaryservice.query.queries.BeneficiaryListResponse;
-import ma.uca.ebank.beneficiaryservice.query.queries.BeneficiaryResponse;
+import ma.uca.ebank.commonapi.BeneficiaryResponse;
 import ma.uca.ebank.beneficiaryservice.query.queries.GetAllBeneficiariesQuery;
-import ma.uca.ebank.beneficiaryservice.query.queries.GetBeneficiaryByIdQuery;
+import ma.uca.ebank.commonapi.GetBeneficiaryByIdQuery;
 import org.axonframework.messaging.responsetypes.ResponseTypes;
 import org.axonframework.queryhandling.QueryGateway;
 import org.springframework.http.ResponseEntity;

@@ -134,3 +134,25 @@ interdite (`EXECUTED` vers `CANCELED`).
 ![Événements des virements](docs/img/04-transfer-events.png)
 
 Tests unitaires de l'agrégat (montant, solde, transitions), 5 sur 5 réussis.
+
+## 7. Service des virements : partie lecture et vérification du bénéficiaire
+
+La projection `TransferProjection` alimente la base H2 à partir des événements et répond aux requêtes.
+
+| Méthode | URL | Réponse |
+|---|---|---|
+| GET | `/api/transfers/queries/all` | Liste des virements |
+| GET | `/api/transfers/queries/{id}` | Un virement, ou `404` |
+| GET | `/api/transfers/queries/beneficiary/{beneficiaryId}` | Virements d'un bénéficiaire |
+
+Avant de créer un virement, `transfer-service` demande le bénéficiaire à `beneficiary-service` par le Query Bus
+d'Axon, sans connaître son adresse. La requête et la réponse partagées sont dans le module `common-api`.
+
+| Situation | Réponse |
+|---|---|
+| Bénéficiaire inconnu | `400` : `Beneficiaire introuvable` |
+| `beneficiary-service` arrêté | `503` : `Service des beneficiaires indisponible` |
+
+Table `TRANSFER` dans la console H2 (http://localhost:8082/h2-console, URL `jdbc:h2:mem:transfer-db`) :
+
+![Virements dans H2](docs/img/05-transfer-h2.png)

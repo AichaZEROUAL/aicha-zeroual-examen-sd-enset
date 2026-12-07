@@ -27,6 +27,7 @@
 
     <!-- Les modules (un par micro-service) sont ajoutes etape par etape -->
     <modules>
+        <module>common-api</module>
         <module>beneficiary-service</module>
         <module>transfer-service</module>
     </modules>

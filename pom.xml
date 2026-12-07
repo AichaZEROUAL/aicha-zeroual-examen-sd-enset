@@ -26,6 +26,9 @@
     </properties>
 
     <!-- Les modules (un par micro-service) sont ajoutes etape par etape -->
+    <modules>
+        <module>beneficiary-service</module>
+    </modules>
 
     <dependencyManagement>
         <dependencies>

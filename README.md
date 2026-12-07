@@ -21,8 +21,6 @@ sont ajoutés étape par étape.
 mvn clean validate
 ```
 
-![Build Maven](docs/img/01-build-maven.png)
-
 ### Déploiement d'Axon Server
 
 Axon Server joue deux rôles : **Event Store** (il stocke les événements) et **bus** qui route les commandes,
@@ -40,7 +38,7 @@ docker compose up -d
 La version est épinglée (`2024.2.24`) : les versions récentes d'Axon Server demandent un enregistrement
 (essai limité à 12 h), ce qui n'est pas adapté à un projet de TP.
 
-![Console Axon Server](docs/img/02-axon-server.png)
+![Console Axon Server](docs/img/01-axon-server.png)
 
 ## 2. Architecture technique
 
@@ -57,3 +55,36 @@ La version est épinglée (`2024.2.24`) : les versions récentes d'Axon Server d
 
 - Un bénéficiaire peut recevoir plusieurs virements. Le virement le référence par `beneficiaryId`.
 - Un virement est créé à l'état `PENDING`, puis passe à `EXECUTED`, `REJECTED` ou `CANCELED`, qui sont des états finaux.
+
+## 4. Service des bénéficiaires : partie commande
+
+`beneficiary-service` (port 8081) applique CQRS et Event Sourcing. La partie commande reçoit les demandes,
+vérifie les règles métier dans `BeneficiaryAggregate` et enregistre des événements dans Axon Server.
+La validité du RIB (24 chiffres) est contrôlée par une méthode privée qui simule le service REST de validation.
+
+| Méthode | URL | Événement produit |
+|---|---|---|
+| POST | `/api/beneficiaries/commands/create` | `BeneficiaryCreatedEvent` |
+| PUT | `/api/beneficiaries/commands/update/{id}` | `BeneficiaryUpdatedEvent` |
+| DELETE | `/api/beneficiaries/commands/delete/{id}` | `BeneficiaryDeletedEvent` |
+
+```
+mvn clean package
+java -jar beneficiary-service/target/beneficiary-service-1.0.0.jar
+```
+
+### Tests
+
+Exemple de requête de création :
+
+```json
+{ "nom": "Alami", "prenom": "Sara", "rib": "007780000123456789012345", "type": "PHYSIQUE" }
+```
+
+Avec un RIB invalide, l'API répond `400` : `{"error":"RIB invalide : 24 chiffres attendus"}`.
+
+Événements enregistrés dans Axon Server après une création, une modification et une suppression :
+
+![Événements des bénéficiaires](docs/img/02-beneficiary-events.png)
+
+Tests unitaires de l'agrégat (création, RIB invalide, suppression), 3 sur 3 réussis : `mvn -pl beneficiary-service test`.

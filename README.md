@@ -17,10 +17,6 @@ sont ajoutés étape par étape.
 | Axon Framework | 4.12.1 |
 | Axon Server | 2024.2.24 |
 
-```
-mvn clean validate
-```
-
 ### Déploiement d'Axon Server
 
 Axon Server joue deux rôles : **Event Store** (il stocke les événements) et **bus** qui route les commandes,
@@ -68,11 +64,6 @@ La validité du RIB (24 chiffres) est contrôlée par une méthode privée qui s
 | PUT | `/api/beneficiaries/commands/update/{id}` | `BeneficiaryUpdatedEvent` |
 | DELETE | `/api/beneficiaries/commands/delete/{id}` | `BeneficiaryDeletedEvent` |
 
-```
-mvn clean package
-java -jar beneficiary-service/target/beneficiary-service-1.0.0.jar
-```
-
 ### Tests
 
 Exemple de requête de création :
@@ -87,4 +78,19 @@ Avec un RIB invalide, l'API répond `400` : `{"error":"RIB invalide : 24 chiffre
 
 ![Événements des bénéficiaires](docs/img/02-beneficiary-events.png)
 
-Tests unitaires de l'agrégat (création, RIB invalide, suppression), 3 sur 3 réussis : `mvn -pl beneficiary-service test`.
+Tests unitaires de l'agrégat (création, RIB invalide, suppression), 3 sur 3 réussis.
+
+## 5. Service des bénéficiaires : partie lecture
+
+La projection `BeneficiaryProjection` consomme les événements, met à jour la base H2 et répond aux requêtes
+envoyées par le Query Bus. La base étant en mémoire, elle est reconstruite à chaque démarrage en rejouant
+les événements conservés par Axon Server.
+
+| Méthode | URL | Réponse |
+|---|---|---|
+| GET | `/api/beneficiaries/queries/all` | Liste des bénéficiaires |
+| GET | `/api/beneficiaries/queries/{id}` | Un bénéficiaire, ou `404` |
+
+Table `BENEFICIARY` dans la console H2 (http://localhost:8081/h2-console, URL `jdbc:h2:mem:beneficiary-db`) :
+
+![Bénéficiaires dans H2](docs/img/03-beneficiary-h2.png)

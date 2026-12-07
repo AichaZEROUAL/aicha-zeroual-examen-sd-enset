@@ -1,0 +1,18 @@
+# Maven
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Logs, secrets, fichiers temporaires
+*.log
+.env
+~$*
+.claude/

@@ -1,0 +1,25 @@
+# Infrastructure du projet
+#  - Axon Server : Event Store + bus de commandes / evenements / requetes
+name: ebank
+
+services:
+  axon-server:
+    image: axoniq/axonserver:2024.2.24   # version epinglee : les versions recentes imposent un enregistrement (essai de 12 h)
+    container_name: ebank-axon-server
+    hostname: axon-server
+    restart: unless-stopped
+    ports:
+      - "8024:8024"   # console web + API HTTP
+      - "8124:8124"   # gRPC : connexion des micro-services
+    environment:
+      - AXONIQ_AXONSERVER_STANDALONE=true       # mode noeud unique, sans securite (developpement)
+      - AXONIQ_AXONSERVER_DEVMODE_ENABLED=true  # mode developpement
+    volumes:
+      - axon-data:/axonserver/data
+      - axon-events:/axonserver/events
+      - axon-plugins:/axonserver/plugins
+
+volumes:
+  axon-data:
+  axon-events:
+  axon-plugins:
